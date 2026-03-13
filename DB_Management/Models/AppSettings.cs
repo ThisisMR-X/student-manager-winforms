@@ -1,0 +1,34 @@
+namespace DB_Management.Models
+{
+    public sealed class AppSettings
+    {
+        public DatabaseSettings Database { get; set; } = new();
+
+        public List<AppUser> Users { get; set; } = new();
+    }
+
+    public sealed class DatabaseSettings
+    {
+        public string Server { get; set; } = "localhost";
+
+        public uint Port { get; set; } = 3306;
+
+        public string Database { get; set; } = "demo_students_database";
+
+        public string User { get; set; } = "root";
+
+        public string Password { get; set; } = "123456";
+    }
+
+    public sealed class AppUser
+    {
+        public string Username { get; set; } = string.Empty;
+
+        public string Password { get; set; } = string.Empty;
+
+        public string Role { get; set; } = "Viewer";
+
+        public bool CanManageStudents =>
+            string.Equals(Role, "Admin", StringComparison.OrdinalIgnoreCase);
+    }
+}

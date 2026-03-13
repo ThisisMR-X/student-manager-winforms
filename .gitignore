@@ -1,0 +1,15 @@
+.vs/
+.vscode/
+
+bin/
+obj/
+
+*.user
+*.suo
+*.cache
+*.pdb
+
+*.log
+*.tmp
+
+appsettings.Local.json
