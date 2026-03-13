@@ -219,16 +219,17 @@ namespace DB_Management
 
         private async void btnSettings_Click(object sender, EventArgs e)
         {
-            using DatabaseSettingsForm settingsForm = new(_settings.Database, allowCancel: true);
+            using SettingsForm settingsForm = new(_settings, allowCancel: true, allowUserManagement: _currentUser.CanManageUsers);
             if (settingsForm.ShowDialog(this) != DialogResult.OK)
             {
                 return;
             }
 
-            DatabaseSettings updatedSettings = settingsForm.Settings;
-            _settings.Database = updatedSettings;
+            AppSettings updatedSettings = settingsForm.UpdatedSettings;
+            _settings.Database = updatedSettings.Database;
+            _settings.Users = updatedSettings.Users;
             AppSettingsLoader.Save(_settings);
-            _repository = new StudentRepository(updatedSettings);
+            _repository = new StudentRepository(_settings.Database);
 
             lblStatus.Text = "Database settings were updated.";
             await RefreshDataAsync(resetToFirstPage: true);

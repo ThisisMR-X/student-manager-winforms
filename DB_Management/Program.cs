@@ -52,13 +52,13 @@ namespace DB_Management
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
-                    using DatabaseSettingsForm settingsForm = new(settings.Database, allowCancel: false);
+                    using SettingsForm settingsForm = new(settings, allowCancel: false, allowUserManagement: true);
                     if (settingsForm.ShowDialog() != DialogResult.OK)
                     {
                         throw new InvalidOperationException("Database setup was cancelled.");
                     }
 
-                    settings.Database = settingsForm.Settings;
+                    settings = settingsForm.UpdatedSettings;
                     AppSettingsLoader.Save(settings);
                 }
             }
