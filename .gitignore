@@ -13,3 +13,4 @@ obj/
 *.tmp
 
 appsettings.Local.json
+release-assets/
