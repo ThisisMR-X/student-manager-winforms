@@ -13,6 +13,13 @@ namespace DB_Management.Services
             _settings = settings;
         }
 
+        public async Task TestConnectionAsync()
+        {
+            MySqlConnectionStringBuilder builder = CreateConnectionStringBuilder(includeDatabase: false);
+            await using MySqlConnection connection = new(builder.ConnectionString);
+            await connection.OpenAsync();
+        }
+
         public async Task EnsureSchemaAsync()
         {
             if (_schemaReady)

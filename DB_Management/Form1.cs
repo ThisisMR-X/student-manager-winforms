@@ -8,15 +8,17 @@ namespace DB_Management
 {
     public partial class Form1 : Form
     {
-        private readonly StudentRepository _repository;
+        private readonly AppSettings _settings;
         private readonly AppUser _currentUser;
         private readonly BindingSource _bindingSource = new();
+        private StudentRepository _repository;
         private int _currentPage = 1;
         private int _totalPages = 1;
         private bool _isLoading;
 
-        public Form1(StudentRepository repository, AppUser currentUser)
+        public Form1(AppSettings settings, StudentRepository repository, AppUser currentUser)
         {
+            _settings = settings;
             _repository = repository;
             _currentUser = currentUser;
             InitializeComponent();
@@ -213,6 +215,23 @@ namespace DB_Management
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
+        }
+
+        private async void btnSettings_Click(object sender, EventArgs e)
+        {
+            using DatabaseSettingsForm settingsForm = new(_settings.Database, allowCancel: true);
+            if (settingsForm.ShowDialog(this) != DialogResult.OK)
+            {
+                return;
+            }
+
+            DatabaseSettings updatedSettings = settingsForm.Settings;
+            _settings.Database = updatedSettings;
+            AppSettingsLoader.Save(_settings);
+            _repository = new StudentRepository(updatedSettings);
+
+            lblStatus.Text = "Database settings were updated.";
+            await RefreshDataAsync(resetToFirstPage: true);
         }
 
         private async Task RefreshDataAsync(bool resetToFirstPage = false)
@@ -472,6 +491,7 @@ namespace DB_Management
             btnSearch.Enabled = !_isLoading;
             btnClearFilters.Enabled = !_isLoading;
             btnExport.Enabled = !_isLoading;
+            btnSettings.Enabled = !_isLoading;
             btnPrevious.Enabled = !_isLoading && _currentPage > 1;
             btnNext.Enabled = !_isLoading && _currentPage < _totalPages;
         }

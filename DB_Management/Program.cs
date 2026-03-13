@@ -13,7 +13,7 @@ namespace DB_Management
             try
             {
                 AppSettings settings = AppSettingsLoader.Load();
-                StudentRepository repository = new(settings.Database);
+                StudentRepository repository = EnsureDatabaseSettings(settings);
 
                 using LoginForm loginForm = new(settings.Users);
                 if (loginForm.ShowDialog() != DialogResult.OK || loginForm.LoggedInUser is null)
@@ -21,7 +21,7 @@ namespace DB_Management
                     return;
                 }
 
-                Application.Run(new Form1(repository, loginForm.LoggedInUser));
+                Application.Run(new Form1(settings, repository, loginForm.LoggedInUser));
             }
             catch (Exception ex)
             {
@@ -29,7 +29,38 @@ namespace DB_Management
                     $"The application could not start.\n\n{ex.Message}",
                     "Startup Error",
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                MessageBoxIcon.Error);
+            }
+        }
+
+        private static StudentRepository EnsureDatabaseSettings(AppSettings settings)
+        {
+            while (true)
+            {
+                StudentRepository repository = new(settings.Database);
+
+                try
+                {
+                    repository.EnsureSchemaAsync().GetAwaiter().GetResult();
+                    return repository;
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        $"Please connect to a valid database to continue.\n\n{ex.Message}",
+                        "Database Connection Required",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    using DatabaseSettingsForm settingsForm = new(settings.Database, allowCancel: false);
+                    if (settingsForm.ShowDialog() != DialogResult.OK)
+                    {
+                        throw new InvalidOperationException("Database setup was cancelled.");
+                    }
+
+                    settings.Database = settingsForm.Settings;
+                    AppSettingsLoader.Save(settings);
+                }
             }
         }
     }

@@ -23,6 +23,7 @@ namespace DB_Management
         private Button btnPrevious;
         private Button btnNext;
         private Button btnExport;
+        private Button btnSettings;
         private DataGridView dataGridViewStudents;
         private Label lblStatus;
         private Label lblRecordCount;
@@ -64,6 +65,7 @@ namespace DB_Management
             lblPageInfo = new Label();
             lblRecordCount = new Label();
             lblStatus = new Label();
+            btnSettings = new Button();
             btnExport = new Button();
             btnNext = new Button();
             btnPrevious = new Button();
@@ -111,6 +113,17 @@ namespace DB_Management
             lblUserInfo.Size = new Size(84, 20);
             lblUserInfo.TabIndex = 1;
             lblUserInfo.Text = "Signed in as";
+            // 
+            // btnSettings
+            // 
+            btnSettings.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnSettings.Location = new Point(1063, 23);
+            btnSettings.Name = "btnSettings";
+            btnSettings.Size = new Size(95, 32);
+            btnSettings.TabIndex = 6;
+            btnSettings.Text = "Settings";
+            btnSettings.UseVisualStyleBackColor = true;
+            btnSettings.Click += btnSettings_Click;
             // 
             // groupStudent
             // 
@@ -486,6 +499,7 @@ namespace DB_Management
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1180, 706);
             Controls.Add(lblStatus);
+            Controls.Add(btnSettings);
             Controls.Add(groupGrid);
             Controls.Add(groupFilters);
             Controls.Add(groupStudent);

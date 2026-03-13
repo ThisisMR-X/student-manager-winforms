@@ -6,10 +6,15 @@ namespace DB_Management.Services
     public static class AppSettingsLoader
     {
         private const string SettingsFileName = "appsettings.json";
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true,
+            WriteIndented = true
+        };
 
         public static AppSettings Load()
         {
-            string path = Path.Combine(AppContext.BaseDirectory, SettingsFileName);
+            string path = GetSettingsPath();
             if (!File.Exists(path))
             {
                 throw new FileNotFoundException(
@@ -17,12 +22,7 @@ namespace DB_Management.Services
             }
 
             string json = File.ReadAllText(path);
-            AppSettings? settings = JsonSerializer.Deserialize<AppSettings>(
-                json,
-                new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
+            AppSettings? settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions);
 
             if (settings is null)
             {
@@ -35,6 +35,17 @@ namespace DB_Management.Services
             }
 
             return settings;
+        }
+
+        public static void Save(AppSettings settings)
+        {
+            string json = JsonSerializer.Serialize(settings, JsonOptions);
+            File.WriteAllText(GetSettingsPath(), json);
+        }
+
+        public static string GetSettingsPath()
+        {
+            return Path.Combine(AppContext.BaseDirectory, SettingsFileName);
         }
     }
 }

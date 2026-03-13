@@ -17,7 +17,19 @@ namespace DB_Management.Models
 
         public string User { get; set; } = "root";
 
-        public string Password { get; set; } = "123456";
+        public string Password { get; set; } = string.Empty;
+
+        public DatabaseSettings Clone()
+        {
+            return new DatabaseSettings
+            {
+                Server = Server,
+                Port = Port,
+                Database = Database,
+                User = User,
+                Password = Password
+            };
+        }
     }
 
     public sealed class AppUser
